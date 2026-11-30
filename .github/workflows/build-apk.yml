@@ -25,6 +25,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Android SDK packages
         run: |
@@ -44,7 +46,6 @@ jobs:
           echo "Extracting: $ZIP_FILE"
           mkdir -p extracted
           unzip -q "$ZIP_FILE" -d extracted
-
           cp -a extracted/. .
 
           if [ ! -f settings.gradle ] && [ ! -f settings.gradle.kts ]; then
