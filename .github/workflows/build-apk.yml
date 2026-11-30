@@ -54,6 +54,17 @@ jobs:
             exit 1
           fi
 
+      - name: Inspect current app sources
+        run: |
+          echo '=== README ==='
+          cat README.md || true
+          echo '=== MAIN ACTIVITY ==='
+          sed -n '1,240p' app/src/main/java/com/azzadin/platinumlegend/MainActivity.java || true
+          echo '=== INDEX HTML ==='
+          sed -n '1,260p' app/src/main/assets/index.html || true
+          echo '=== APP GRADLE ==='
+          cat app/build.gradle || true
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
