@@ -1,4 +1,3 @@
-
 name: Platinum Legend APK Builder
 
 on:
@@ -21,24 +20,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK
-        shell: bash
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
         run: |
-          set -e
-          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
-
-          if [ -z "$SDKMANAGER" ]; then
-            echo "ERROR: sdkmanager not found"
-            exit 1
-          fi
-
-          yes | "$SDKMANAGER" --licenses
-
-          "$SDKMANAGER" \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
-
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses
 
       - name: Extract Android project
         run: |
@@ -58,7 +46,7 @@ jobs:
 
           if [ ! -f settings.gradle ] && [ ! -f settings.gradle.kts ]; then
             echo "Searching for Gradle project..."
-            find extracted -name settings.gradle -o -name settings.gradle.kts
+            find . -name settings.gradle -o -name settings.gradle.kts
             exit 1
           fi
 
