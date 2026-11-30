@@ -1,81 +1,44 @@
 name: Platinum Legend APK Builder
-
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-
+    branches: [main]
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
-
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-
       - name: Install Android SDK packages
         run: |
           sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
           yes | sdkmanager --licenses
-
-      - name: Extract Android project
+      - name: Verify Android project
         run: |
-          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
-
-          if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: Project ZIP not found"
-            ls -la
-            exit 1
-          fi
-
-          echo "Extracting: $ZIP_FILE"
-          mkdir -p extracted
-          unzip -q "$ZIP_FILE" -d extracted
-          cp -a extracted/. .
-
-          if [ ! -f settings.gradle ] && [ ! -f settings.gradle.kts ]; then
-            echo "Searching for Gradle project..."
-            find . -name settings.gradle -o -name settings.gradle.kts
-            exit 1
-          fi
-
-      - name: Inspect current app sources
-        run: |
-          echo '=== README ==='
-          cat README.md || true
-          echo '=== MAIN ACTIVITY ==='
-          sed -n '1,240p' app/src/main/java/com/azzadin/platinumlegend/MainActivity.java || true
-          echo '=== INDEX HTML ==='
-          sed -n '1,260p' app/src/main/assets/index.html || true
-          echo '=== APP GRADLE ==='
-          cat app/build.gradle || true
-
+          test -f settings.gradle
+          test -f app/src/main/assets/index.html
+          test -f app/src/main/java/com/azzadin/platinumlegend/MainActivity.java
+          echo "Project files verified"
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
       - name: Build APK
         run: gradle --no-daemon assembleDebug
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Platinum-Legend-APK
-          path: '**/build/outputs/apk/debug/*.apk'
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
